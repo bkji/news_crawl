@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naver News Viewer</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">News Viewer</h1>
+            <div class="controls">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="검색어 입력 (제목/본문)" autocomplete="off">
+                    <button id="searchBtn" class="btn btn-search">검색</button>
+                    <button id="clearBtn" class="btn btn-clear" style="display:none">초기화</button>
+                </div>
+                <select id="categoryFilter" class="category-select">
+                    <option value="">전체 카테고리</option>
+                    <option value="headline">헤드라인</option>
+                    <option value="display">Display</option>
+                    <option value="삼성">삼성</option>
+                </select>
+                <button id="crawlBtn" class="btn btn-crawl">크롤링 실행</button>
+            </div>
+        </header>
+
+        <!-- Article Content -->
+        <main class="article-area">
+            <div id="loading" class="loading">기사를 불러오는 중...</div>
+            <div id="empty" class="empty" style="display:none">
+                <p>표시할 기사가 없습니다.</p>
+                <p>크롤링을 실행하여 기사를 수집해주세요.</p>
+            </div>
+            <article id="articleContent" style="display:none">
+                <div class="article-meta">
+                    <span id="articleSource" class="source"></span>
+                    <span class="separator">&middot;</span>
+                    <span id="articleAuthor" class="author"></span>
+                    <span class="separator">&middot;</span>
+                    <time id="articleDate" class="date"></time>
+                    <span id="articleCategory" class="category-badge"></span>
+                </div>
+                <h2 id="articleTitle" class="article-title"></h2>
+                <div id="articleThumbnail" class="thumbnail-wrap"></div>
+                <div id="articleBody" class="article-body"></div>
+                <div id="articleSummary" class="summary-box" style="display:none">
+                    <h3>AI 요약</h3>
+                    <p id="summaryText"></p>
+                </div>
+                <div id="articleImages" class="image-gallery"></div>
+                <a id="articleLink" class="original-link" href="#" target="_blank" rel="noopener">원문 보기</a>
+            </article>
+        </main>
+
+        <!-- Navigation -->
+        <nav class="nav-bar">
+            <button id="prevBtn" class="btn btn-nav" disabled>&larr; 이전</button>
+            <span class="page-info">
+                <span id="currentPage">0</span> / <span id="totalPages">0</span>
+            </span>
+            <button id="nextBtn" class="btn btn-nav" disabled>다음 &rarr;</button>
+        </nav>
+
+        <!-- Keyboard shortcuts help -->
+        <div class="shortcuts-help">
+            <kbd>&larr;</kbd> 이전 &nbsp; <kbd>&rarr;</kbd> 다음 &nbsp; <kbd>/</kbd> 검색 &nbsp; <kbd>Esc</kbd> 해제
+        </div>
+    </div>
+
+    <div id="crawlToast" class="toast" style="display:none"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
