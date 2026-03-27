@@ -14,16 +14,35 @@
             <div class="controls">
                 <div class="search-box">
                     <input type="text" id="searchInput" placeholder="검색어 입력 (제목/본문)" autocomplete="off">
+                    <select id="searchMode" class="search-mode-select">
+                        <option value="fulltext">키워드</option>
+                        <option value="semantic">의미</option>
+                    </select>
                     <button id="searchBtn" class="btn btn-search">검색</button>
                     <button id="clearBtn" class="btn btn-clear" style="display:none">초기화</button>
                 </div>
+                <select id="dateFilter" class="date-select">
+                    <option value="">전체 날짜</option>
+                </select>
                 <select id="categoryFilter" class="category-select">
                     <option value="">전체 카테고리</option>
                     <option value="headline">헤드라인</option>
                     <option value="display">Display</option>
                     <option value="삼성">삼성</option>
+                    <option value="AI">AI</option>
+                    <option value="LLM">LLM</option>
                 </select>
-                <button id="crawlBtn" class="btn btn-crawl">크롤링 실행</button>
+                <button id="crawlBtn" class="btn btn-crawl">크롤링</button>
+                <div class="task-group">
+                    <span class="task-group-label">후처리</span>
+                    <button id="summarizeBtn" class="btn btn-summarize">AI 요약</button>
+                    <button id="embedBtn" class="btn btn-embed">임베딩</button>
+                    <select id="taskTarget" class="task-target-select">
+                        <option value="failed">실패분만</option>
+                        <option value="all">전체</option>
+                    </select>
+                </div>
+                <button id="clearCacheBtn" class="btn btn-clear-cache" title="파일시스템 이미지 캐시 삭제">캐시 삭제</button>
             </div>
         </header>
 
@@ -42,6 +61,8 @@
                     <span class="separator">&middot;</span>
                     <time id="articleDate" class="date"></time>
                     <span id="articleCategory" class="category-badge"></span>
+                    <span id="statusSummary" class="status-badge"></span>
+                    <span id="statusEmbed" class="status-badge"></span>
                 </div>
                 <h2 id="articleTitle" class="article-title"></h2>
                 <div id="articleThumbnail" class="thumbnail-wrap"></div>

@@ -41,10 +41,14 @@ body {
     align-items: center;
 }
 
+.controls > * {
+    flex-shrink: 0;
+}
+
 .search-box {
     display: flex;
-    flex: 1;
-    min-width: 200px;
+    flex: 1 1 100%;
+    min-width: 0;
     gap: 6px;
 }
 
@@ -62,7 +66,9 @@ body {
     border-color: #03c75a;
 }
 
-.category-select {
+.search-mode-select,
+.category-select,
+.date-select {
     padding: 8px 12px;
     border: 1px solid #ddd;
     border-radius: 6px;
@@ -95,10 +101,57 @@ body {
 .btn-clear:hover { background: #ddd; }
 
 .btn-crawl {
-    background: #4a90d9;
+    background: #475569;
     color: #fff;
 }
-.btn-crawl:hover { background: #3a7bc8; }
+.btn-crawl:hover { background: #334155; }
+
+.task-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 10px;
+    background: #f8fafc;
+}
+
+.task-group-label {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.btn-summarize {
+    background: #64748b;
+    color: #fff;
+}
+.btn-summarize:hover { background: #475569; }
+
+.btn-embed {
+    background: #64748b;
+    color: #fff;
+}
+.btn-embed:hover { background: #475569; }
+
+.task-target-select {
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #fff;
+    color: #475569;
+    cursor: pointer;
+}
+
+.btn-clear-cache {
+    background: #ef5350;
+    color: #fff;
+    font-size: 12px;
+    padding: 6px 12px;
+}
+.btn-clear-cache:hover { background: #d32f2f; }
 
 .btn-nav {
     background: #fff;
@@ -158,9 +211,23 @@ body {
     margin-left: 4px;
 }
 
+.status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+.status-badge.done { background: #e8f5e9; color: #2e7d32; }
+.status-badge.pending { background: #f5f5f5; color: #9e9e9e; }
+
 .category-badge[data-cat="headline"] { background: #e8f5e9; color: #2e7d32; }
 .category-badge[data-cat="display"] { background: #e3f2fd; color: #1565c0; }
 .category-badge[data-cat="삼성"] { background: #fce4ec; color: #c62828; }
+.category-badge[data-cat="AI"] { background: #f3e5f5; color: #6a1b9a; }
+.category-badge[data-cat="LLM"] { background: #fff3e0; color: #e65100; }
 
 .article-title {
     font-size: 24px;

@@ -30,9 +30,9 @@ async def _crawl_job():
     last_crawl_status["last_run"] = datetime.now().isoformat()
 
     try:
-        from app.agent.graph import run_crawl_pipeline
+        from app.agent.graph import run_crawl_only_pipeline
 
-        result = await run_crawl_pipeline()
+        result = await run_crawl_only_pipeline()
         last_crawl_status["last_result"] = {
             "stored_count": len(result.get("stored_ids", [])),
             "error_count": len(result.get("errors", [])),

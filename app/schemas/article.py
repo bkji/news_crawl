@@ -11,8 +11,17 @@ class ImageSchema(BaseModel):
     local_path: str | None = None
     caption: str | None = None
     display_order: int = 0
+    has_image_data: bool = False
 
     model_config = {"from_attributes": True}
+
+    @classmethod
+    def model_validate(cls, obj, **kwargs):
+        """image_data 존재 여부를 has_image_data로 변환"""
+        instance = super().model_validate(obj, **kwargs)
+        if hasattr(obj, "image_data") and obj.image_data:
+            instance.has_image_data = True
+        return instance
 
 
 class ArticleSchema(BaseModel):
@@ -28,6 +37,7 @@ class ArticleSchema(BaseModel):
     crawled_at: datetime
     category: str | None = None
     thumbnail_path: str | None = None
+    is_embedded: bool = False
     images: list[ImageSchema] = []
 
     model_config = {"from_attributes": True}

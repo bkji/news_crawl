@@ -7,11 +7,12 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     func,
 )
-from sqlalchemy.dialects.mysql import MEDIUMTEXT
+from sqlalchemy.dialects.mysql import MEDIUMBLOB, MEDIUMTEXT
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -57,6 +58,8 @@ class ArticleImage(Base):
     )
     image_url: Mapped[str | None] = mapped_column(String(512))
     local_path: Mapped[str | None] = mapped_column(String(512))
+    image_data: Mapped[bytes | None] = mapped_column(MEDIUMBLOB, nullable=True)
+    content_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
     caption: Mapped[str | None] = mapped_column(String(1000))
     display_order: Mapped[int] = mapped_column(Integer, default=0)
 

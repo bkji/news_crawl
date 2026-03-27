@@ -1,12 +1,10 @@
 """네이버 뉴스 개별 기사 파싱 모듈"""
 
 import asyncio
-import hashlib
 import logging
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
 
 import httpx
 from bs4 import BeautifulSoup
@@ -24,8 +22,6 @@ HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
-
-IMAGE_DIR = Path(__file__).resolve().parent.parent / "static" / "images"
 
 
 @dataclass
@@ -170,15 +166,10 @@ def _extract_date(soup: BeautifulSoup) -> datetime | None:
 async def _download_images(
     client: httpx.AsyncClient, body_el, article_url: str
 ) -> tuple[list[dict], str | None]:
-    """본문 내 이미지를 다운로드하고 로컬 경로 반환"""
+    """본문 내 이미지를 다운로드하여 바이너리로 반환 (DB 저장용)"""
     images = []
     thumbnail_path = None
     img_tags = body_el.find_all("img")
-
-    # 기사 URL에서 고유 ID 추출
-    article_hash = hashlib.md5(article_url.encode()).hexdigest()[:12]
-    save_dir = IMAGE_DIR / article_hash
-    save_dir.mkdir(parents=True, exist_ok=True)
 
     for idx, img in enumerate(img_tags):
         src = img.get("data-src") or img.get("src") or ""
@@ -189,15 +180,12 @@ async def _download_images(
             src = "https:" + src
 
         caption = img.get("alt", "")
-        ext = _guess_ext(src)
-        filename = f"{idx:03d}{ext}"
-        local_path = save_dir / filename
-        rel_path = f"/static/images/{article_hash}/{filename}"
+        content_type = _guess_content_type(src)
 
         try:
             resp = await client.get(src, headers=HEADERS, follow_redirects=True)
             resp.raise_for_status()
-            local_path.write_bytes(resp.content)
+            image_bytes = resp.content
         except Exception as e:
             logger.warning("Image download failed %s: %s", src, e)
             continue
@@ -205,22 +193,28 @@ async def _download_images(
         images.append(
             {
                 "image_url": src,
-                "local_path": rel_path,
+                "image_data": image_bytes,
+                "content_type": content_type,
                 "caption": caption,
                 "display_order": idx,
             }
         )
-        if thumbnail_path is None:
-            thumbnail_path = rel_path
 
         await asyncio.sleep(0.5)  # 이미지 다운로드 간 짧은 딜레이
 
     return images, thumbnail_path
 
 
-def _guess_ext(url: str) -> str:
+def _guess_content_type(url: str) -> str:
     url_lower = url.split("?")[0].lower()
-    for ext in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
+    ext_map = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".gif": "image/gif",
+        ".webp": "image/webp",
+    }
+    for ext, ct in ext_map.items():
         if url_lower.endswith(ext):
-            return ext
-    return ".jpg"
+            return ct
+    return "image/jpeg"

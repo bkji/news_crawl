@@ -278,7 +278,7 @@ def _determine_category(parsed: ParsedArticle) -> str:
 
 
 def build_crawl_graph() -> StateGraph:
-    """크롤링 파이프라인 그래프 생성"""
+    """전체 파이프라인 그래프 (crawl → parse → store → summarize → embed)"""
     graph = StateGraph(CrawlState)
 
     graph.add_node("crawl", crawl_node)
@@ -297,13 +297,29 @@ def build_crawl_graph() -> StateGraph:
     return graph
 
 
+def build_crawl_only_graph() -> StateGraph:
+    """크롤링 전용 그래프 (crawl → parse → store, 요약/임베딩 제외)"""
+    graph = StateGraph(CrawlState)
+
+    graph.add_node("crawl", crawl_node)
+    graph.add_node("parse", parse_node)
+    graph.add_node("store", store_node)
+
+    graph.set_entry_point("crawl")
+    graph.add_edge("crawl", "parse")
+    graph.add_edge("parse", "store")
+    graph.add_edge("store", END)
+
+    return graph
+
+
 # 컴파일된 그래프 (싱글톤)
 crawl_pipeline = build_crawl_graph().compile()
+crawl_only_pipeline = build_crawl_only_graph().compile()
 
 
-async def run_crawl_pipeline() -> CrawlState:
-    """크롤링 파이프라인 실행"""
-    initial_state: CrawlState = {
+def _initial_state() -> CrawlState:
+    return {
         "urls": [],
         "articles": [],
         "stored_ids": [],
@@ -311,10 +327,25 @@ async def run_crawl_pipeline() -> CrawlState:
         "status": "starting",
     }
 
-    result = await crawl_pipeline.ainvoke(initial_state)
+
+async def run_crawl_pipeline() -> CrawlState:
+    """전체 파이프라인 실행 (크롤링 + 요약 + 임베딩)"""
+    result = await crawl_pipeline.ainvoke(_initial_state())
     result["status"] = "done"
     logger.info(
         "Crawl pipeline completed: %d articles stored, %d errors",
+        len(result["stored_ids"]),
+        len(result["errors"]),
+    )
+    return result
+
+
+async def run_crawl_only_pipeline() -> CrawlState:
+    """크롤링 전용 파이프라인 실행 (요약/임베딩 제외)"""
+    result = await crawl_only_pipeline.ainvoke(_initial_state())
+    result["status"] = "done"
+    logger.info(
+        "Crawl-only pipeline completed: %d articles stored, %d errors",
         len(result["stored_ids"]),
         len(result["errors"]),
     )

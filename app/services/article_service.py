@@ -2,7 +2,9 @@
 
 import logging
 
-from sqlalchemy import case, func, select, text
+from datetime import date, datetime, timedelta
+
+from sqlalchemy import case, cast, func, select, text, Date
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -34,8 +36,10 @@ async def save_article(
     for img_data in parsed.images:
         article.images.append(
             ArticleImage(
-                image_url=img_data["image_url"],
-                local_path=img_data["local_path"],
+                image_url=img_data.get("image_url"),
+                local_path=img_data.get("local_path"),
+                image_data=img_data.get("image_data"),
+                content_type=img_data.get("content_type", "image/jpeg"),
                 caption=img_data.get("caption", ""),
                 display_order=img_data.get("display_order", 0),
             )
@@ -44,6 +48,9 @@ async def save_article(
     db.add(article)
     try:
         await db.flush()
+        # 첫 번째 이미지가 DB에 저장되었으면 thumbnail_path를 API 경로로 설정
+        if article.images:
+            article.thumbnail_path = f"/api/images/{article.images[0].id}"
         logger.info("Saved article: %s", parsed.title[:60])
         return article
     except IntegrityError:
@@ -59,12 +66,24 @@ async def get_article_by_id(db: AsyncSession, article_id: int) -> Article | None
     return result.scalar_one_or_none()
 
 
+async def get_available_dates(db: AsyncSession) -> list[str]:
+    """기사가 있는 날짜 목록 반환 (내림차순)"""
+    result = await db.execute(
+        select(cast(Article.published_at, Date).label("d"))
+        .where(Article.published_at.isnot(None))
+        .group_by("d")
+        .order_by(text("d DESC"))
+    )
+    return [row[0].isoformat() for row in result.all()]
+
+
 async def list_articles(
     db: AsyncSession,
     page: int = 1,
     size: int = 1,
     category: str | None = None,
     sort: str = "newest",
+    date_filter: str | None = None,
 ) -> tuple[list[Article], int]:
     """기사 목록 조회 (페이지네이션)"""
     query = select(Article).options(selectinload(Article.images))
@@ -73,6 +92,16 @@ async def list_articles(
     if category:
         query = query.where(Article.category == category)
         count_query = count_query.where(Article.category == category)
+
+    if date_filter:
+        try:
+            d = date.fromisoformat(date_filter)
+            start = datetime(d.year, d.month, d.day)
+            end = start + timedelta(days=1)
+            query = query.where(Article.published_at >= start, Article.published_at < end)
+            count_query = count_query.where(Article.published_at >= start, Article.published_at < end)
+        except ValueError:
+            pass
 
     # MariaDB는 NULLS LAST/FIRST를 지원하지 않으므로 CASE로 대체
     if sort == "newest":
